@@ -1,6 +1,6 @@
 import type { SettingsRepository } from '@/database/repositories/settings.repository';
 import { settingKeys } from '@/lib/constants';
-import { ProfileService } from '@/features/profile/services/profile.service';
+import { ProfileService, validateProfileInput } from '@/features/profile/services/profile.service';
 
 function repository(values: Partial<Record<string, string>> = {}): SettingsRepository {
   return {
@@ -32,5 +32,10 @@ describe('ProfileService', () => {
   it('requires a display name', async () => {
     const service = new ProfileService(repository());
     await expect(service.save({ displayName: ' ', role: '', organization: '', avatarUri: null })).rejects.toThrow('Enter a display name.');
+  });
+
+  it('returns field-specific errors for inline profile validation', () => {
+    expect(validateProfileInput({ displayName: '  ', role: '', organization: '', avatarUri: null })).toEqual({ displayName: 'Enter a display name.' });
+    expect(validateProfileInput({ displayName: 'May', role: '', organization: '', avatarUri: null })).toEqual({});
   });
 });

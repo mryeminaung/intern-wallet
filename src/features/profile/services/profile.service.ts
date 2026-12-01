@@ -11,6 +11,19 @@ const profileSchema = z.object({
 
 export type Profile = z.output<typeof profileSchema>;
 export type ProfileInput = z.input<typeof profileSchema>;
+export type ProfileTextField = 'displayName' | 'role' | 'organization';
+export type ProfileFieldErrors = Partial<Record<ProfileTextField, string>>;
+
+export function validateProfileInput(input: ProfileInput): ProfileFieldErrors {
+  const result = profileSchema.safeParse(input);
+  if (result.success) return {};
+  const errors: ProfileFieldErrors = {};
+  for (const issue of result.error.issues) {
+    const field = issue.path[0];
+    if ((field === 'displayName' || field === 'role' || field === 'organization') && !errors[field]) errors[field] = issue.message;
+  }
+  return errors;
+}
 
 export const emptyProfile: Profile = { displayName: '', role: '', organization: '', avatarUri: null };
 

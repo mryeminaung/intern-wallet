@@ -10,6 +10,7 @@ describe('DataManagementService', () => {
         settings: [
           { key: settingKeys.profileName, value: 'May' },
           { key: settingKeys.profileAvatarUri, value: 'file:///device/profile-avatar.jpg' },
+          { key: 'intern-wallet.security.v1', value: 'must-not-export' },
         ],
       }),
     } as unknown as DataManagementRepository;
@@ -17,6 +18,14 @@ describe('DataManagementService', () => {
 
     expect(backup.data.settings).toEqual([{ key: settingKeys.profileName, value: 'May' }]);
     expect(JSON.parse(await new DataManagementService(repository).createBackup()).version).toBe(3);
+  });
+
+  it('does not import security settings from a JSON backup', async () => {
+    const replaceAll = jest.fn();
+    const service = new DataManagementService({ replaceAll } as unknown as DataManagementRepository);
+    const backup = JSON.stringify({ format: 'intern-wallet-backup', version: 3, createdAt: '2026-11-26T00:00:00.000Z', data: { categories: [], transactions: [], transfers: [], budgets: [], settings: [{ key: 'intern-wallet.security.v1', value: 'untrusted' }] } });
+    await service.restoreBackup(backup);
+    expect(replaceAll).toHaveBeenCalledWith(expect.objectContaining({ settings: [] }));
   });
 
   it('keeps a bundled avatar choice in a backup', async () => {

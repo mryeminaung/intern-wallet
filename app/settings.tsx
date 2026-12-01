@@ -107,6 +107,21 @@ export default function SettingsScreen(): React.JSX.Element {
 					/>
 				</SettingsSection>
 
+				<SettingsSection title="Security">
+					<SettingsLink
+						icon={ShieldCheck}
+						label="App lock"
+						value="PIN, fingerprint, and auto lock"
+						onPress={() => router.push('/security')}
+					/>
+					<SettingsLink
+						icon={ShieldCheck}
+						label="PIN screen preview"
+						value="Try the six-digit wallet lock layout"
+						onPress={() => router.push('/pin-preview')}
+					/>
+				</SettingsSection>
+
 				<SettingsSection title="Data & storage">
 					<SettingsLink
 						icon={Database}

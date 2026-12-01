@@ -5,6 +5,9 @@ import { settingKeys } from '@/lib/constants';
 import { moneySourceLabel, normalizeSourceKey, sourceLabel } from '@/lib/money-source';
 import { isBuiltInAvatarId } from '@/features/profile/avatars';
 
+const portableSettingKeys = new Set<string>(Object.values(settingKeys));
+const portableSettings = (settings: WalletData['settings']): WalletData['settings'] => settings.filter((item) => portableSettingKeys.has(item.key) && (item.key !== settingKeys.profileAvatarUri || isBuiltInAvatarId(item.value)));
+
 const isoDate = z.string().refine((value) => Number.isFinite(Date.parse(value)), 'Invalid date');
 const amount = z.number().int().positive().safe();
 const category = z.object({ id: z.string().min(1), name: z.string().min(1), icon: z.string().min(1), type: z.enum(['income', 'expense']), isDefault: z.boolean() }).strict();
@@ -52,7 +55,7 @@ export class DataManagementService {
 
   public async createBackup(): Promise<string> {
     const data = await this.repository.readAll();
-    const portableData = { ...data, settings: data.settings.filter((item) => item.key !== settingKeys.profileAvatarUri || isBuiltInAvatarId(item.value)) };
+    const portableData = { ...data, settings: portableSettings(data.settings) };
     return JSON.stringify({ format: 'intern-wallet-backup', version: 3, createdAt: new Date().toISOString(), data: portableData });
   }
 
@@ -63,7 +66,7 @@ export class DataManagementService {
 
   public async restoreBackup(json: string): Promise<void> {
     const parsed = parseBackup(json);
-    await this.repository.replaceAll(parsed.data);
+    await this.repository.replaceAll({ ...parsed.data, settings: portableSettings(parsed.data.settings) });
   }
 }
 

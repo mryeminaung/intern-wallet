@@ -14,6 +14,9 @@ import {
   persistProfileImage,
   ProfileAvatar,
   ProfileService,
+  validateProfileInput,
+  type ProfileFieldErrors,
+  type ProfileTextField,
 } from '@/features/profile';
 
 import { useUiStore } from '@/stores/ui.store';
@@ -35,11 +38,13 @@ export default function ProfileScreen(): React.JSX.Element {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<ProfileFieldErrors>({});
+  const displayNameInputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const roleInputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const organizationInputRef = useRef<ComponentRef<typeof TextInput>>(null);
 
   const load = useCallback(async () => {
-    setLoading(true); setError(null);
+    setLoading(true); setError(null); setFieldErrors({});
     try {
       const profile = await service.get();
       setDisplayName(profile.displayName); setRole(profile.role); setOrganization(profile.organization);
@@ -59,6 +64,15 @@ export default function ProfileScreen(): React.JSX.Element {
 
   const save = async (): Promise<void> => {
     if (saving) return;
+    const validation = validateProfileInput({ avatarUri, displayName, organization, role });
+    setFieldErrors(validation);
+    if (Object.keys(validation).length > 0) {
+      const firstField = (['displayName', 'role', 'organization'] as const).find((field) => validation[field]);
+      if (firstField === 'displayName') displayNameInputRef.current?.focus();
+      else if (firstField === 'role') roleInputRef.current?.focus();
+      else if (firstField === 'organization') organizationInputRef.current?.focus();
+      return;
+    }
     Keyboard.dismiss();
     setSaving(true); setError(null);
     let persistedAvatar: string | null = null;
@@ -75,6 +89,17 @@ export default function ProfileScreen(): React.JSX.Element {
     } finally { setSaving(false); }
   };
 
+  const updateField = (field: ProfileTextField, value: string): void => {
+    if (field === 'displayName') setDisplayName(value);
+    else if (field === 'role') setRole(value);
+    else setOrganization(value);
+    setFieldErrors((current) => ({ ...current, [field]: undefined }));
+  };
+  const validateField = (field: ProfileTextField): void => {
+    const validation = validateProfileInput({ avatarUri, displayName, organization, role });
+    setFieldErrors((current) => ({ ...current, [field]: validation[field] }));
+  };
+
   return <Screen><KeyboardAwareScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
     <View style={styles.header}><Pressable accessibilityLabel="Go back" accessibilityRole="button" onPress={() => router.back()} style={styles.back}><ArrowLeft color={colors.text} size={22} /></Pressable><Text style={styles.title}>Edit profile</Text><View style={styles.headerSpacer} /></View>
     <Text style={styles.subtitle}>Make Intern Wallet feel like yours. Your profile stays on this device.</Text>
@@ -88,9 +113,9 @@ export default function ProfileScreen(): React.JSX.Element {
         return <Pressable accessibilityLabel={avatar.label} accessibilityRole="button" accessibilityState={{ selected }} key={avatar.id} onPress={() => { setAvatarUri(avatar.id); setAvatarChanged(avatar.id !== savedAvatarUri); }} style={({ pressed }) => [styles.avatarOption, selected && styles.avatarOptionSelected, pressed && styles.pressed]}><Image accessibilityIgnoresInvertColors resizeMethod="resize" source={avatar.source} style={styles.avatarImage} />{selected ? <View style={styles.selectedBadge}><Check color={colors.white} size={12} strokeWidth={3} /></View> : null}</Pressable>;
       })}</View></View>
       <View style={styles.form}>
-        <Field label="Display name" maxLength={40} onChangeText={setDisplayName} onSubmitEditing={() => roleInputRef.current?.focus()} placeholder="For example, May" value={displayName} />
-        <Field inputRef={roleInputRef} label="Internship role" maxLength={60} onChangeText={setRole} onSubmitEditing={() => organizationInputRef.current?.focus()} optional placeholder="For example, UI/UX Design Intern" value={role} />
-        <Field inputRef={organizationInputRef} label="Organization" maxLength={60} onChangeText={setOrganization} onSubmitEditing={Keyboard.dismiss} optional placeholder="Company or school" returnKeyType="done" value={organization} />
+        <Field error={fieldErrors.displayName} inputRef={displayNameInputRef} label="Display name" maxLength={40} onBlur={() => validateField('displayName')} onChangeText={(value) => updateField('displayName', value)} onSubmitEditing={() => roleInputRef.current?.focus()} placeholder="For example, May" value={displayName} />
+        <Field error={fieldErrors.role} inputRef={roleInputRef} label="Internship role" maxLength={60} onBlur={() => validateField('role')} onChangeText={(value) => updateField('role', value)} onSubmitEditing={() => organizationInputRef.current?.focus()} optional placeholder="For example, UI/UX Design Intern" value={role} />
+        <Field error={fieldErrors.organization} inputRef={organizationInputRef} label="Organization" maxLength={60} onBlur={() => validateField('organization')} onChangeText={(value) => updateField('organization', value)} onSubmitEditing={Keyboard.dismiss} optional placeholder="Company or school" returnKeyType="done" value={organization} />
         <Text style={styles.help}>Your name appears in the Home greeting. Text details and included avatars are saved in JSON backups; photos from your device are not.</Text>
         {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
         <Pressable accessibilityRole="button" disabled={saving} onPress={() => { void save(); }} style={[styles.save, saving && styles.disabled]}>{saving ? <ActivityIndicator color={colors.white} /> : <Text style={styles.saveText}>Save profile</Text>}</Pressable>
@@ -99,8 +124,8 @@ export default function ProfileScreen(): React.JSX.Element {
   </KeyboardAwareScrollView></Screen>;
 }
 
-function Field({ inputRef, label, maxLength, onChangeText, onSubmitEditing, optional = false, placeholder, returnKeyType = 'next', value }: { inputRef?: RefObject<ComponentRef<typeof TextInput> | null>; label: string; maxLength: number; onChangeText: (value: string) => void; onSubmitEditing: () => void; optional?: boolean; placeholder: string; returnKeyType?: 'done' | 'next'; value: string }): React.JSX.Element {
-  return <View style={styles.field}><View style={styles.labelRow}><Text style={styles.label}>{label}</Text>{optional ? <Text style={styles.optional}>Optional</Text> : null}</View><TextInput ref={inputRef} accessibilityLabel={label} autoCapitalize="words" blurOnSubmit={returnKeyType === 'done'} maxLength={maxLength} onChangeText={onChangeText} onSubmitEditing={onSubmitEditing} placeholder={placeholder} placeholderTextColor={colors.textMuted} returnKeyType={returnKeyType} style={styles.input} value={value} /></View>;
+function Field({ error, inputRef, label, maxLength, onBlur, onChangeText, onSubmitEditing, optional = false, placeholder, returnKeyType = 'next', value }: { error?: string; inputRef?: RefObject<ComponentRef<typeof TextInput> | null>; label: string; maxLength: number; onBlur: () => void; onChangeText: (value: string) => void; onSubmitEditing: () => void; optional?: boolean; placeholder: string; returnKeyType?: 'done' | 'next'; value: string }): React.JSX.Element {
+  return <View style={styles.field}><View style={styles.labelRow}><Text style={styles.label}>{label}</Text>{optional ? <Text style={styles.optional}>Optional</Text> : null}</View><TextInput ref={inputRef} accessibilityHint={error} accessibilityLabel={label} autoCapitalize="words" blurOnSubmit={returnKeyType === 'done'} maxLength={maxLength} onBlur={onBlur} onChangeText={onChangeText} onSubmitEditing={onSubmitEditing} placeholder={placeholder} placeholderTextColor={colors.textMuted} returnKeyType={returnKeyType} style={[styles.input, error && styles.inputError]} value={value} />{error ? <Text accessibilityRole="alert" style={styles.fieldError}>{error}</Text> : null}</View>;
 }
 
 const styles = StyleSheet.create({
@@ -132,6 +157,8 @@ const styles = StyleSheet.create({
   label: { color: colors.text, fontFamily: fontFamily.semiBold, fontSize: 13 },
   optional: { color: colors.textMuted, fontFamily: fontFamily.regular, fontSize: 11 },
   input: { borderColor: colors.border, borderRadius: radii.sm, borderWidth: 1, color: colors.text, fontFamily: fontFamily.regular, fontSize: 15, minHeight: 52, paddingHorizontal: spacing.md },
+  inputError: { borderColor: colors.expense },
+  fieldError: { color: colors.expense, fontFamily: fontFamily.medium, fontSize: 12, lineHeight: 18, marginTop: 6 },
   help: { color: colors.textMuted, fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18 },
   error: { backgroundColor: '#FDECEC', borderRadius: radii.sm, color: colors.expense, fontFamily: fontFamily.regular, fontSize: 12, marginTop: spacing.md, padding: spacing.sm },
   save: { alignItems: 'center', backgroundColor: colors.forest, borderRadius: radii.md, justifyContent: 'center', marginTop: spacing.xl, minHeight: 54 },

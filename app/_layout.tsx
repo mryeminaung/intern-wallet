@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useFonts } from 'expo-font';
 import { SQLiteProvider, useSQLiteContext } from 'expo-sqlite';
 import { Stack, usePathname, useRouter } from 'expo-router';
@@ -17,6 +17,7 @@ import { SqliteTransactionRepository } from '@/database/repositories/transaction
 import { DATABASE_NAME, settingKeys } from '@/lib/constants';
 import { ToastBanner } from '@/components/shared/ToastBanner';
 import { colors } from '@/theme/colors';
+import { SecurityProvider, useSecurity } from '@/features/security/security.context';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
@@ -29,30 +30,43 @@ export default function RootLayout(): React.JSX.Element | null {
     NotoSansMyanmar_400Regular,
   });
 
-  useEffect(() => {
-    if (fontsLoaded || fontError) {
-      void SplashScreen.hideAsync();
-    }
-  }, [fontError, fontsLoaded]);
-
   if (!fontsLoaded && !fontError) {
     return null;
   }
 
   return (
     <SafeAreaProvider>
-      <StatusBar style="dark" />
-      <SQLiteProvider databaseName={DATABASE_NAME} onInit={initializeDatabase} useSuspense>
-        <AppNavigator />
-      </SQLiteProvider>
+      <SecurityProvider>
+        <SplashHider />
+        <StatusBar style="dark" />
+        <SQLiteProvider databaseName={DATABASE_NAME} onInit={initializeDatabase} useSuspense>
+          <AppNavigator />
+        </SQLiteProvider>
+      </SecurityProvider>
     </SafeAreaProvider>
   );
+}
+
+function SplashHider(): null {
+  const { status } = useSecurity();
+  useEffect(() => { if (status !== 'loading') void SplashScreen.hideAsync(); }, [status]);
+  return null;
 }
 
 function AppNavigator(): React.JSX.Element {
   const database = useSQLiteContext();
   const pathname = usePathname();
   const router = useRouter();
+  const { status } = useSecurity();
+  const pendingRoute = useRef<'/budget' | '/daily-budget' | null>(null);
+
+  useEffect(() => {
+    if (status === 'unlocked' && pendingRoute.current) {
+      const route = pendingRoute.current;
+      pendingRoute.current = null;
+      router.push(route);
+    }
+  }, [router, status]);
 
   useEffect(() => {
     if (Platform.OS === 'web') return;
@@ -61,7 +75,10 @@ function AppNavigator(): React.JSX.Element {
     void import('expo-notifications').then(async (Notifications) => {
       if (!active) return;
       const open = (route: unknown): void => {
-        if (route === '/budget' || route === '/daily-budget') router.push(route);
+        if (route === '/budget' || route === '/daily-budget') {
+          if (status === 'unlocked') router.push(route);
+          else pendingRoute.current = route;
+        }
       };
       subscription = Notifications.addNotificationResponseReceivedListener((response) => {
         open(response.notification.request.content.data?.route);
@@ -74,7 +91,7 @@ function AppNavigator(): React.JSX.Element {
       }
     }).catch(() => undefined);
     return () => { active = false; subscription?.remove(); };
-  }, [router]);
+  }, [router, status]);
 
   useEffect(() => {
     let active = true;
