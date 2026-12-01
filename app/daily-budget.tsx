@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -20,6 +21,7 @@ const DAILY_BUDGET_KEYBOARD_ACCESSORY_ID = 'daily-budget-keyboard';
 type PickerMode = 'start' | 'end' | null;
 
 export default function DailyBudgetScreen(): React.JSX.Element {
+  useThemeName();
   const router = useRouter();
   const database = useSQLiteContext();
   const [dailyLimit, setDailyLimit] = useState('');
@@ -117,7 +119,7 @@ export default function DailyBudgetScreen(): React.JSX.Element {
   </KeyboardAwareScrollView>{picker ? <DateTimePicker mode="date" onDismiss={() => setPicker(null)} onValueChange={(_event, date) => handleDateChange(date)} value={(picker === 'start' ? startDate : endDate) ?? new Date()} /> : null}</Screen>;
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   content: { paddingHorizontal: spacing.screenHorizontal, paddingTop: spacing.screenTop, paddingBottom: spacing.xxl },
   header: { alignItems: 'center', flexDirection: 'row' },
   back: { alignItems: 'center', height: 42, justifyContent: 'center', width: 42 },
@@ -136,4 +138,4 @@ const styles = StyleSheet.create({
   save: { alignItems: 'center', backgroundColor: colors.forest, borderRadius: radii.md, justifyContent: 'center', marginTop: spacing.xl, minHeight: 54 },
   disabled: { opacity: 0.65 },
   saveText: { color: colors.white, fontFamily: fontFamily.semiBold, fontSize: 15 },
-});
+}));

@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { ChevronRight } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { WalletMascot } from '@/components/ui/WalletMascot';
@@ -17,13 +18,14 @@ type RecentTransactionsProps = {
 };
 
 export function RecentTransactions({ transactions, onTransactionPress, onViewAll, onAddTransaction }: RecentTransactionsProps): React.JSX.Element {
+  useThemeName();
   return <View style={styles.wrap}>
     <View style={styles.header}><Text style={styles.title}>Recent activity</Text><Pressable accessibilityRole="button" onPress={onViewAll} style={styles.viewAllButton}><Text style={styles.viewAll}>See all</Text><ChevronRight color={colors.forest} size={16} /></Pressable></View>
     {transactions.length === 0 ? <View style={styles.empty}><WalletMascot mood="coin" size={92} /><Text style={styles.emptyTitle}>No transactions yet</Text><Text style={styles.emptyText}>Your latest income and expenses will appear here.</Text><Pressable accessibilityRole="button" onPress={onAddTransaction} style={styles.emptyButton}><Text style={styles.emptyButtonText}>Add a transaction</Text></Pressable></View> : <View style={styles.list}>{transactions.map((transaction, index) => <Pressable accessibilityRole="button" key={transaction.id} onPress={() => onTransactionPress(transaction.id)} style={({ pressed }) => [styles.row, index < transactions.length - 1 && styles.rowDivider, pressed && styles.pressed]}><View style={[styles.icon, transaction.type === 'income' ? styles.incomeIcon : styles.expenseIcon]}><Text style={styles.iconText}>{transaction.categoryIcon}</Text></View><View style={styles.main}><Text numberOfLines={1} style={styles.category}>{transaction.categoryName}</Text><Text numberOfLines={1} style={styles.note}>{moneySourceLabel(transaction.sourceType, transaction.bankName)} · {transaction.note || formatDisplayDate(transaction.date)}</Text></View><View style={styles.amountWrap}><Text adjustsFontSizeToFit minimumFontScale={0.7} numberOfLines={1} style={[styles.amount, { color: transaction.type === 'income' ? colors.income : colors.expense }]}>{transaction.type === 'income' ? '+' : '-'}{formatMMK(transaction.amount)}</Text></View><ChevronRight color={colors.textMuted} size={16} /></Pressable>)}</View>}
   </View>;
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   wrap: { marginTop: spacing.lg },
   header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing.sm },
   title: { color: colors.text, fontFamily: fontFamily.semiBold, fontSize: 17 },
@@ -47,4 +49,4 @@ const styles = StyleSheet.create({
   note: { color: colors.textMuted, fontFamily: fontFamily.regular, fontSize: 12, marginTop: 3 },
   amountWrap: { alignItems: 'flex-end', maxWidth: '42%' },
   amount: { fontFamily: fontFamily.bold, fontSize: 12, fontVariant: ['tabular-nums'] },
-});
+}));

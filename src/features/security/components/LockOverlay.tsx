@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as LocalAuthentication from 'expo-local-authentication';
@@ -9,6 +10,7 @@ import { colors } from '@/theme/colors';
 import { fontFamily } from '@/theme/typography';
 
 export function LockOverlay(): React.JSX.Element {
+  useThemeName();
   const { config, status, refresh, unlock } = useSecurity();
   const [value, setValue] = useState('');
   const [artworkState, setArtworkState] = useState<PinArtworkState>('locked');
@@ -91,11 +93,11 @@ export function LockOverlay(): React.JSX.Element {
   </View>;
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   overlay: { ...StyleSheet.absoluteFill, backgroundColor: colors.background, elevation: 30, zIndex: 30 },
   loading: { ...StyleSheet.absoluteFill, alignItems: 'center', backgroundColor: colors.background, elevation: 30, justifyContent: 'center', padding: 32, zIndex: 30 },
   errorTitle: { color: colors.text, fontFamily: fontFamily.bold, fontSize: 22, textAlign: 'center' },
   errorText: { color: colors.textMuted, fontFamily: fontFamily.regular, fontSize: 14, marginTop: 10, textAlign: 'center' },
   retryButton: { backgroundColor: colors.forest, borderRadius: 12, marginTop: 24, paddingHorizontal: 32, paddingVertical: 14 },
   retryText: { color: colors.white, fontFamily: fontFamily.semiBold },
-});
+}));

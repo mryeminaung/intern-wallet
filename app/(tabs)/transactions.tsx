@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { useCallback, useMemo, useState } from 'react';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -31,6 +32,7 @@ type FilterDate = 'from' | 'to' | null;
 const FILTER_KEYBOARD_ACCESSORY_ID = 'transaction-filter-keyboard';
 
 export default function TransactionsScreen(): React.JSX.Element {
+  useThemeName();
   const router = useRouter();
   const database = useSQLiteContext();
   const [transfers, setTransfers] = useState<readonly Transfer[]>([]);
@@ -102,8 +104,8 @@ export default function TransactionsScreen(): React.JSX.Element {
 
   useFocusEffect(useCallback(() => {
     void refresh();
-    void new SqliteTransferRepository(database).list(searchAllDates ? undefined : period.fromDate, searchAllDates ? undefined : period.toDate, sourceKey ?? undefined).then(setTransfers).catch(() => setTransfers([]));
-  }, [database, period.fromDate, period.toDate, refresh, searchAllDates, sourceKey]));
+    void new SqliteTransferRepository(database).list(filters.fromDate, filters.toDate, sourceKey ?? undefined).then(setTransfers).catch(() => setTransfers([]));
+  }, [database, filters.fromDate, filters.toDate, refresh, sourceKey]));
 
   const changeMonth = (offset: number): void => {
     const [yearText, monthText] = month.split('-');
@@ -233,6 +235,7 @@ export default function TransactionsScreen(): React.JSX.Element {
 }
 
 function SummaryCard({ icon: Icon, label, value, color, background }: { icon: typeof ArrowUpRight; label: string; value: number; color: string; background: string }): React.JSX.Element {
+  useThemeName();
   return <View style={styles.summaryCard}><View style={[styles.summaryIcon, { backgroundColor: background }]}><Icon color={color} size={17} strokeWidth={2.4} /></View><Text style={styles.summaryLabel}>{label}</Text><Text adjustsFontSizeToFit minimumFontScale={0.75} numberOfLines={1} style={[styles.summaryValue, { color }]}>{formatMMK(value)}</Text></View>;
 }
 
@@ -242,7 +245,7 @@ function parseAmount(value: string): number | undefined {
   return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : undefined;
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   searchScope: { color: colors.textMuted, fontFamily: fontFamily.medium, fontSize: 13, marginTop: spacing.md },
   transferAction: { alignItems: 'center', alignSelf: 'flex-start', flexDirection: 'row', gap: spacing.xs, minHeight: 44, marginTop: spacing.sm },
   transferActionText: { color: colors.forest, fontFamily: fontFamily.semiBold, fontSize: 13 },
@@ -281,7 +284,7 @@ const styles = StyleSheet.create({
   emptyMessage: { color: colors.textMuted, fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 21, marginTop: spacing.xs, textAlign: 'center' },
   emptyButton: { backgroundColor: colors.forest, borderRadius: radii.sm, marginTop: spacing.md, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   emptyButtonText: { color: colors.white, fontFamily: fontFamily.semiBold, fontSize: 12 },
-  modalOverlay: { backgroundColor: 'rgba(23, 37, 29, 0.34)', flex: 1, justifyContent: 'flex-end' },
+  modalOverlay: { backgroundColor: 'rgba(15, 23, 42, 0.34)', flex: 1, justifyContent: 'flex-end' },
   sheet: { backgroundColor: colors.background, borderTopLeftRadius: 26, borderTopRightRadius: 26, maxHeight: '88%', paddingTop: spacing.lg },
   sheetHeader: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: spacing.lg },
   sheetTitle: { color: colors.text, fontFamily: fontFamily.bold, fontSize: 21 },
@@ -309,4 +312,4 @@ const styles = StyleSheet.create({
   applyButton: { alignItems: 'center', backgroundColor: colors.forest, borderRadius: radii.md, flex: 1, justifyContent: 'center', minHeight: 50 },
   applyButtonDisabled: { opacity: 0.5 },
   applyButtonText: { color: colors.white, fontFamily: fontFamily.semiBold, fontSize: 15 },
-});
+}));

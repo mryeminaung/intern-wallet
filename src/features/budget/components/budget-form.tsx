@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -28,6 +29,7 @@ type BudgetFormProps = {
 };
 
 export function BudgetForm({ categories, isEditing, initialValues, submitting, error, onSubmit, onCancel }: BudgetFormProps): React.JSX.Element {
+  useThemeName();
   const [showMonthPicker, setShowMonthPicker] = useState(false);
   const { control, handleSubmit, setValue, watch, formState: { errors } } = useForm<BudgetFormValues>({
     resolver: zodResolver(budgetFormSchema),
@@ -68,7 +70,7 @@ export function BudgetForm({ categories, isEditing, initialValues, submitting, e
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   formCard: { backgroundColor: colors.surface, borderRadius: radii.md, padding: spacing.md, ...shadows.soft },
   formTitle: { color: colors.text, fontFamily: fontFamily.semiBold, fontSize: 18, marginBottom: spacing.md },
   label: { color: colors.text, fontFamily: fontFamily.medium, fontSize: 13, marginBottom: spacing.xs, marginTop: spacing.sm },
@@ -88,4 +90,4 @@ const styles = StyleSheet.create({
   cancelText: { color: colors.textMuted, fontFamily: fontFamily.semiBold },
   saveButton: { alignItems: 'center', backgroundColor: colors.forest, borderRadius: radii.sm, flex: 1, justifyContent: 'center', minHeight: 46 },
   saveText: { color: colors.white, fontFamily: fontFamily.semiBold },
-});
+}));

@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { StyleSheet, Text, View } from 'react-native';
 import { BarChart } from 'react-native-gifted-charts';
 import { colors } from '@/theme/colors';
@@ -6,6 +7,7 @@ import { fontFamily } from '@/theme/typography';
 import type { MonthlySpendingRow } from '@/database/repositories/analytics.repository';
 
 export function IncomeExpenseChart({ months }: { months: readonly MonthlySpendingRow[] }): React.JSX.Element {
+  useThemeName();
   const chartData = months.flatMap((month) => [
     { value: month.income, frontColor: colors.income, label: month.month.slice(5), spacing: 2 },
     { value: month.expenses, frontColor: colors.expense },
@@ -14,10 +16,11 @@ export function IncomeExpenseChart({ months }: { months: readonly MonthlySpendin
 }
 
 function LegendDot({ color, label }: { color: string; label: string }): React.JSX.Element {
+  useThemeName();
   return <View style={styles.legendItem}><View style={[styles.dot, { backgroundColor: color }]} /><Text style={styles.legendText}>{label}</Text></View>;
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   card: { backgroundColor: colors.surface, borderRadius: radii.md, marginTop: spacing.md, padding: spacing.md, ...shadows.soft },
   header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing.md },
   title: { color: colors.text, fontFamily: fontFamily.semiBold, fontSize: 16 },
@@ -27,4 +30,4 @@ const styles = StyleSheet.create({
   legendText: { color: colors.textMuted, fontFamily: fontFamily.medium, fontSize: 11 },
   axis: { color: colors.textMuted, fontFamily: fontFamily.regular, fontSize: 10 },
   empty: { color: colors.textMuted, fontFamily: fontFamily.regular },
-});
+}));

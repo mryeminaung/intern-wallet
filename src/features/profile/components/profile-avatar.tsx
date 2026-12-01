@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { useEffect, useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { UserRound } from 'lucide-react-native';
@@ -6,6 +7,7 @@ import { fontFamily } from '@/theme/typography';
 import { getBuiltInAvatar } from '../avatars';
 
 export function ProfileAvatar({ avatarUri, displayName, size }: { avatarUri: string | null; displayName: string; size: number }): React.JSX.Element {
+  useThemeName();
   const [imageFailed, setImageFailed] = useState(false);
   useEffect(() => setImageFailed(false), [avatarUri]);
   const frame = { borderRadius: size / 2, height: size, width: size };
@@ -20,8 +22,8 @@ function getInitials(name: string): string {
   return name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((part) => Array.from(part)[0] ?? '').join('').toLocaleUpperCase();
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   image: { backgroundColor: colors.forestSoft },
   fallback: { alignItems: 'center', backgroundColor: colors.forestSoft, justifyContent: 'center' },
   initials: { color: colors.forest, fontFamily: fontFamily.bold },
-});
+}));

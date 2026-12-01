@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 import * as LocalAuthentication from 'expo-local-authentication';
@@ -14,6 +15,7 @@ import { fontFamily } from '@/theme/typography';
 type Flow = 'overview' | 'create' | 'confirm' | 'change-current' | 'change-create' | 'change-confirm' | 'disable' | 'biometric' | 'recovery-code';
 
 export default function SecuritySettingsScreen(): React.JSX.Element {
+  useThemeName();
   const router = useRouter();
   const { config, refresh, lock } = useSecurity();
   const [flow, setFlow] = useState<Flow>('overview');
@@ -129,10 +131,11 @@ export default function SecuritySettingsScreen(): React.JSX.Element {
 }
 
 function Action({ label, icon: Icon, onPress }: { label: string; icon: typeof KeyRound; onPress: () => void }): React.JSX.Element {
+  useThemeName();
   return <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.action, pressed && styles.pressed]}><Icon color={colors.forest} size={20} /><Text style={styles.actionText}>{label}</Text></Pressable>;
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   content: { paddingBottom: 48, paddingHorizontal: spacing.screenHorizontal, paddingTop: spacing.screenTop },
   header: { alignItems: 'center', flexDirection: 'row', gap: 8 },
   back: { alignItems: 'center', height: 44, justifyContent: 'center', width: 44 },
@@ -159,4 +162,4 @@ const styles = StyleSheet.create({
   recoveryWarning: { color: colors.textMuted, fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, marginTop: 22, textAlign: 'center' },
   primary: { alignItems: 'center', backgroundColor: colors.forest, borderRadius: radii.md, justifyContent: 'center', marginTop: 28, minHeight: 52, width: '100%' },
   primaryText: { color: colors.white, fontFamily: fontFamily.semiBold, fontSize: 15 },
-});
+}));

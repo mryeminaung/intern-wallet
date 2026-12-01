@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { useCallback } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -10,6 +11,7 @@ import { fontFamily } from '@/theme/typography';
 import { radii, shadows, spacing } from '@/theme/spacing';
 
 export default function PlanScreen(): React.JSX.Element {
+  useThemeName();
   const router = useRouter();
   const { data, loading, error, refresh } = useDailyBudget();
   useFocusEffect(useCallback(() => { void refresh(); }, [refresh]));
@@ -36,10 +38,11 @@ function getDailyOutlook(remainingToday: number | null, suggestedSafeDailySpendi
 }
 
 function PlanLink({ icon: Icon, label, description, onPress }: { icon: typeof Target; label: string; description: string; onPress: () => void }): React.JSX.Element {
+  useThemeName();
   return <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.link, pressed && styles.pressed]}><View style={styles.linkIcon}><Icon color={colors.forest} size={20} /></View><View style={styles.linkCopy}><Text style={styles.linkLabel}>{label}</Text><Text style={styles.linkDescription}>{description}</Text></View><ChevronRight color={colors.textMuted} size={18} /></Pressable>;
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   content: { paddingHorizontal: spacing.screenHorizontal, paddingTop: spacing.screenTop, paddingBottom: spacing.tabBarClearance },
   header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginTop: spacing.sm },
   eyebrow: { color: colors.income, fontFamily: fontFamily.semiBold, fontSize: 11, letterSpacing: 1.3 },
@@ -47,9 +50,9 @@ const styles = StyleSheet.create({
   subtitle: { color: colors.textMuted, fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, marginTop: spacing.xs },
   settings: { alignItems: 'center', backgroundColor: colors.surface, borderRadius: 99, height: 44, justifyContent: 'center', width: 44 },
   outlook: { backgroundColor: colors.forest, borderRadius: radii.lg, marginTop: spacing.xl, padding: spacing.lg, ...shadows.floating },
-  outlookLabel: { color: '#A7F3D0', fontFamily: fontFamily.semiBold, fontSize: 11, letterSpacing: 1 },
+  outlookLabel: { color: colors.onAccentMuted, fontFamily: fontFamily.semiBold, fontSize: 11, letterSpacing: 1 },
   outlookAmount: { color: colors.white, fontFamily: fontFamily.bold, fontSize: 30, fontVariant: ['tabular-nums'], marginTop: spacing.xs },
-  outlookText: { color: '#D1FAE5', fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, marginTop: spacing.sm },
+  outlookText: { color: colors.onAccentSubtle, fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, marginTop: spacing.sm },
   sectionTitle: { color: colors.text, fontFamily: fontFamily.semiBold, fontSize: 17, marginBottom: spacing.sm, marginTop: spacing.xl },
   link: { alignItems: 'center', backgroundColor: colors.surface, borderRadius: radii.md, flexDirection: 'row', marginBottom: spacing.sm, minHeight: 76, padding: spacing.md, ...shadows.soft },
   linkIcon: { alignItems: 'center', backgroundColor: colors.forestSoft, borderRadius: radii.sm, height: 42, justifyContent: 'center', marginRight: spacing.md, width: 42 },
@@ -59,4 +62,4 @@ const styles = StyleSheet.create({
   status: { color: colors.textMuted, fontFamily: fontFamily.regular, marginTop: spacing.lg },
   error: { backgroundColor: '#FDECEC', borderRadius: radii.sm, color: colors.expense, fontFamily: fontFamily.regular, marginTop: spacing.md, padding: spacing.sm },
   pressed: { opacity: 0.72 },
-});
+}));

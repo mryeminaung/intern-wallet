@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, type PropsWithChildren } from 'react';
 import { useFonts } from 'expo-font';
 import { SQLiteProvider, useSQLiteContext } from 'expo-sqlite';
 import { Stack, usePathname, useRouter } from 'expo-router';
@@ -17,6 +17,9 @@ import { SqliteTransactionRepository } from '@/database/repositories/transaction
 import { DATABASE_NAME, settingKeys } from '@/lib/constants';
 import { ToastBanner } from '@/components/shared/ToastBanner';
 import { colors } from '@/theme/colors';
+import { isThemeName } from '@/theme/palettes';
+import { useThemeName } from '@/theme/styles';
+import { useSettingsStore } from '@/stores/settings.store';
 import { SecurityProvider, useSecurity } from '@/features/security/security.context';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -37,14 +40,32 @@ export default function RootLayout(): React.JSX.Element | null {
   return (
     <SafeAreaProvider>
       <SecurityProvider>
-        <SplashHider />
-        <StatusBar style="dark" />
+        <ThemeStatusBar />
         <SQLiteProvider databaseName={DATABASE_NAME} onInit={initializeDatabase} useSuspense>
-          <AppNavigator />
+          <ThemeBootstrap><SplashHider /><AppNavigator /></ThemeBootstrap>
         </SQLiteProvider>
       </SecurityProvider>
     </SafeAreaProvider>
   );
+}
+
+function ThemeStatusBar(): React.JSX.Element {
+  useThemeName();
+  return <StatusBar style="dark" />;
+}
+
+function ThemeBootstrap({ children }: PropsWithChildren): React.JSX.Element | null {
+  const database = useSQLiteContext();
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let active = true;
+    void new SqliteSettingsRepository(database).get(settingKeys.appearanceTheme)
+      .then((saved) => { if (active && isThemeName(saved)) useSettingsStore.getState().setTheme(saved); })
+      .catch(() => undefined)
+      .finally(() => { if (active) setReady(true); });
+    return () => { active = false; };
+  }, [database]);
+  return ready ? <>{children}</> : null;
 }
 
 function SplashHider(): null {
@@ -54,6 +75,7 @@ function SplashHider(): null {
 }
 
 function AppNavigator(): React.JSX.Element {
+  useThemeName();
   const database = useSQLiteContext();
   const pathname = usePathname();
   const router = useRouter();

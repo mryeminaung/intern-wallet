@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { ChevronRight } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { formatMMK } from '@/lib/currency';
@@ -16,6 +17,7 @@ type MonthlySnapshotProps = {
 };
 
 export function MonthlySnapshot({ income, expenses, totalBudget, remainingBudget, usage, onOpenBudget, onOpenInsights }: MonthlySnapshotProps): React.JSX.Element {
+  useThemeName();
   const hasBudget = totalBudget > 0;
   const overBudget = remainingBudget < 0;
 
@@ -35,7 +37,7 @@ export function MonthlySnapshot({ income, expenses, totalBudget, remainingBudget
   </View>;
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   wrap: { marginTop: spacing.lg },
   header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing.sm },
   title: { color: colors.text, fontFamily: fontFamily.semiBold, fontSize: 17 },
@@ -58,4 +60,4 @@ const styles = StyleSheet.create({
   fillExceeded: { backgroundColor: colors.expense },
   budgetSetup: { alignItems: 'center', borderTopColor: colors.border, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: 'row', justifyContent: 'space-between', marginTop: spacing.md, minHeight: 48 },
   budgetSetupText: { color: colors.forest, fontFamily: fontFamily.semiBold, fontSize: 13 },
-});
+}));

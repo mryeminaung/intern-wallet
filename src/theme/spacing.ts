@@ -18,14 +18,14 @@ export const radii = {
 
 export const shadows = {
   soft: {
-    shadowColor: '#12382D',
+    shadowColor: '#0F172A',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.045,
     shadowRadius: 8,
     elevation: 1,
   },
   floating: {
-    shadowColor: '#12382D',
+    shadowColor: '#0F172A',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.14,
     shadowRadius: 16,

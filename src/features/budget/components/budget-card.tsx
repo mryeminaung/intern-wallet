@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { Pencil, Trash2 } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { formatMMK } from '@/lib/currency';
@@ -21,6 +22,7 @@ const statusLabels = {
 } as const;
 
 export function BudgetCard({ budget, onEdit, onDelete }: BudgetCardProps): React.JSX.Element {
+  useThemeName();
   return (
     <View style={styles.card}>
       <View style={styles.header}>
@@ -46,7 +48,7 @@ export function BudgetCard({ budget, onEdit, onDelete }: BudgetCardProps): React
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   card: { backgroundColor: colors.surface, borderRadius: radii.md, padding: spacing.md, ...shadows.soft },
   header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
   titleWrap: { alignItems: 'center', flexDirection: 'row', gap: spacing.sm },
@@ -60,4 +62,4 @@ const styles = StyleSheet.create({
   muted: { color: colors.textMuted, fontFamily: fontFamily.medium, fontSize: 12 },
   limit: { color: colors.textMuted, fontFamily: fontFamily.medium, fontSize: 12, fontVariant: ['tabular-nums'] },
   remaining: { color: colors.textMuted, fontFamily: fontFamily.regular, fontSize: 12, marginTop: spacing.sm },
-});
+}));

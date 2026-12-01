@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ShieldCheck } from 'lucide-react-native';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -11,6 +12,7 @@ import { fontFamily } from '@/theme/typography';
 type Step = 'code' | 'new-pin' | 'confirm' | 'saved';
 
 export function RecoveryOverlay({ onCancel, onComplete }: { onCancel: () => void; onComplete: () => void }): React.JSX.Element {
+  useThemeName();
   const { refresh } = useSecurity();
   const [step, setStep] = useState<Step>('code');
   const [code, setCode] = useState('');
@@ -85,7 +87,7 @@ export function RecoveryOverlay({ onCancel, onComplete }: { onCancel: () => void
   </ScrollView></SafeAreaView>;
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   screen: { backgroundColor: colors.background, flex: 1 },
   content: { alignItems: 'center', flexGrow: 1, justifyContent: 'center', padding: 24 },
   back: { alignSelf: 'flex-start', height: 44, justifyContent: 'center', marginBottom: 20, width: 44 },
@@ -99,4 +101,4 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.5 },
   savedCode: { backgroundColor: colors.white, borderRadius: 16, color: colors.forest, fontFamily: fontFamily.bold, fontSize: 16, letterSpacing: 1, marginTop: 24, overflow: 'hidden', padding: 16, textAlign: 'center' },
   help: { color: colors.textMuted, fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 18, marginTop: 24, textAlign: 'center' },
-});
+}));

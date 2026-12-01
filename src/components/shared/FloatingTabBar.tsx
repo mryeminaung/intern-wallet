@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { colors } from "@/theme/colors";
 import { shadows, spacing } from "@/theme/spacing";
 import { fontFamily } from "@/theme/typography";
@@ -36,6 +37,7 @@ export function FloatingTabBar({
 	navigateToTab,
 	insets,
 }: BottomTabBarProps): React.JSX.Element {
+  useThemeName();
 	const router = useRouter();
 	const contextInsets = useSafeAreaInsets();
 	const bottomInset = Math.max(insets.bottom, contextInsets.bottom);
@@ -90,7 +92,7 @@ export function FloatingTabBar({
 							<View
 								style={[styles.iconWrap, isFocused && styles.iconWrapActive]}>
 								<Icon
-									color={isFocused ? colors.white : "#87938A"}
+									color={isFocused ? colors.white : colors.tabMuted}
 									size={21}
 									strokeWidth={2.2}
 								/>
@@ -131,7 +133,7 @@ export function FloatingTabBar({
 	);
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
 	wrapper: {
 		bottom: 0,
 		left: 0,
@@ -144,7 +146,7 @@ const styles = StyleSheet.create({
 	container: {
 		alignItems: "center",
 		backgroundColor: "rgba(255, 255, 255, 0.96)",
-		borderColor: "rgba(226, 231, 225, 0.96)",
+		borderColor: colors.cardBorder,
 		borderRadius: 50,
 		flexDirection: "row",
 		minHeight: 74,
@@ -187,7 +189,7 @@ const styles = StyleSheet.create({
 	label: {
 		fontFamily: fontFamily.medium,
 		fontSize: 11,
-		color: "#87938A",
+		color: colors.tabMuted,
 	},
 	labelActive: {
 		color: colors.forest,
@@ -208,4 +210,4 @@ const styles = StyleSheet.create({
 		fontSize: 11,
 		textAlign: "center",
 	},
-});
+}));

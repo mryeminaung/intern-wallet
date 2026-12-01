@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { StyleSheet, Text, View } from 'react-native';
 import type { MoneyFlowRow } from '@/database/repositories/analytics.repository';
 import { formatMMK } from '@/lib/currency';
@@ -7,6 +8,7 @@ import { fontFamily } from '@/theme/typography';
 import { radii, spacing } from '@/theme/spacing';
 
 export function MoneyFlowBreakdown({ rows }: { rows: readonly MoneyFlowRow[] }): React.JSX.Element {
+  useThemeName();
   return <View style={styles.card}>
     <Text style={styles.title}>Cash & bank flow</Text>
     <Text style={styles.subtitle}>Where income arrived and expenses were paid</Text>
@@ -20,7 +22,7 @@ export function MoneyFlowBreakdown({ rows }: { rows: readonly MoneyFlowRow[] }):
   </View>;
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   card: { backgroundColor: colors.surface, borderRadius: radii.md, marginTop: spacing.md, padding: spacing.md },
   title: { color: colors.text, fontFamily: fontFamily.semiBold, fontSize: 16 },
   subtitle: { color: colors.textMuted, fontFamily: fontFamily.regular, fontSize: 12, marginTop: spacing.xs, marginBottom: spacing.sm },
@@ -30,4 +32,4 @@ const styles = StyleSheet.create({
   amounts: { alignItems: 'flex-end' },
   income: { color: colors.income, fontFamily: fontFamily.semiBold, fontSize: 12 },
   expenses: { color: colors.expense, fontFamily: fontFamily.semiBold, fontSize: 12, marginTop: 2 },
-});
+}));

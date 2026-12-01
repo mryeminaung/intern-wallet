@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Delete, Fingerprint, LockKeyhole } from 'lucide-react-native';
 import { ActivityIndicator, Animated, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
@@ -63,6 +64,7 @@ export function PinEntryScreen({
   busy = false,
   onRestart,
 }: Props): React.JSX.Element {
+  useThemeName();
   const { height } = useWindowDimensions();
   const compact = height < 740;
   const imageSize = compact ? 120 : 156;
@@ -183,7 +185,7 @@ export function PinEntryScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   screen: { backgroundColor: colors.background, flex: 1 },
   content: { flexGrow: 1, paddingBottom: 20, paddingHorizontal: 24 },
   header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', minHeight: 56 },
@@ -200,7 +202,7 @@ const styles = StyleSheet.create({
   restartButton: { alignItems: 'center', backgroundColor: colors.forest, borderRadius: 16, justifyContent: 'center', minHeight: 52 },
   restartText: { color: colors.white, fontFamily: fontFamily.semiBold, fontSize: 15 },
   dots: { flexDirection: 'row', gap: 14 },
-  dot: { backgroundColor: colors.surface, borderColor: '#B6CBC2', borderRadius: 10, borderWidth: 1.5, height: 15, width: 15 },
+  dot: { backgroundColor: colors.surface, borderColor: colors.cardBorder, borderRadius: 10, borderWidth: 1.5, height: 15, width: 15 },
   dotFilled: { backgroundColor: colors.forest, borderColor: colors.forest },
   dotError: { borderColor: colors.expense },
   message: { color: colors.textMuted, fontFamily: fontFamily.medium, fontSize: 12, lineHeight: 18, marginTop: 17, minHeight: 18, textAlign: 'center' },
@@ -209,10 +211,10 @@ const styles = StyleSheet.create({
   keypad: { alignItems: 'center', columnGap: 22, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', marginTop: 20, maxWidth: 330, rowGap: 10, width: '100%' },
   key: { alignItems: 'center', borderRadius: 999, justifyContent: 'center' },
   biometricKey: { backgroundColor: colors.forestSoft },
-  numberKey: { backgroundColor: colors.surface, borderColor: '#E7EEE9', borderWidth: 1 },
+  numberKey: { backgroundColor: colors.surface, borderColor: colors.cardBorder, borderWidth: 1 },
   keyPressed: { backgroundColor: colors.forestSoft },
   keyText: { color: colors.forestDark, fontFamily: fontFamily.semiBold, fontSize: 26 },
   footerAction: { marginTop: 20, minHeight: 44, justifyContent: 'center' },
   footerActionText: { color: colors.forest, fontFamily: fontFamily.semiBold, fontSize: 14 },
   previewNote: { color: colors.textMuted, fontFamily: fontFamily.regular, fontSize: 11, lineHeight: 16, marginTop: 10, textAlign: 'center' },
-});
+}));

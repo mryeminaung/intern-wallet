@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { ArrowRight, Target } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { formatMMK } from '@/lib/currency';
@@ -21,6 +22,7 @@ type SpendingOverviewProps = {
 };
 
 export function SpendingOverview({ spending, totalBudget, remainingBudget, usage, dailyAverage, highestCategory, previousChange, budgetStatus, onOpenBudget }: SpendingOverviewProps): React.JSX.Element {
+  useThemeName();
   const hasBudget = totalBudget > 0;
   const budgetMessage = !hasBudget
     ? 'Set a monthly limit to make your spending easier to follow.'
@@ -43,10 +45,11 @@ export function SpendingOverview({ spending, totalBudget, remainingBudget, usage
 }
 
 function Metric({ label, value }: { label: string; value: string }): React.JSX.Element {
+  useThemeName();
   return <View style={styles.metric}><Text style={styles.metricLabel}>{label}</Text><Text numberOfLines={1} style={styles.metricValue}>{value}</Text></View>;
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   card: { backgroundColor: colors.surface, borderRadius: radii.md, marginTop: spacing.md, padding: spacing.md, ...shadows.soft },
   header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
   headingWrap: { alignItems: 'center', flexDirection: 'row', flex: 1, gap: spacing.sm },
@@ -66,4 +69,4 @@ const styles = StyleSheet.create({
   metric: { flex: 1, minWidth: 0 },
   metricLabel: { color: colors.textMuted, fontFamily: fontFamily.medium, fontSize: 10 },
   metricValue: { color: colors.text, fontFamily: fontFamily.semiBold, fontSize: 12, marginTop: spacing.xs },
-});
+}));

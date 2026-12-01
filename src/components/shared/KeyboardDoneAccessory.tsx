@@ -1,9 +1,11 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { InputAccessoryView, Keyboard, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
 import { fontFamily } from '@/theme/typography';
 
 export function KeyboardDoneAccessory({ nativeID }: { nativeID: string }): React.JSX.Element | null {
+  useThemeName();
   if (Platform.OS !== 'ios') return null;
 
   return (
@@ -17,7 +19,7 @@ export function KeyboardDoneAccessory({ nativeID }: { nativeID: string }): React
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   bar: {
     alignItems: 'flex-end',
     backgroundColor: colors.surface,
@@ -28,4 +30,4 @@ const styles = StyleSheet.create({
   },
   button: { minHeight: 40, justifyContent: 'center', paddingHorizontal: spacing.sm },
   buttonText: { color: colors.forest, fontFamily: fontFamily.semiBold, fontSize: 16 },
-});
+}));

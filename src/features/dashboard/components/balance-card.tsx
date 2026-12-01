@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { ArrowLeftRight, ChevronRight, WalletCards } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { WalletMascot } from '@/components/ui/WalletMascot';
@@ -16,6 +17,7 @@ type BalanceCardProps = {
 };
 
 export function BalanceCard({ balance, sources, onOpenSource, onTransfer }: BalanceCardProps): React.JSX.Element {
+  useThemeName();
   const visible = [{ key: 'cash', balance: 0 }, ...sources.filter((row) => row.key !== 'cash')].map((row) => sources.find((item) => item.key === row.key) ?? row).filter((row) => row.key !== 'unspecified' || row.balance !== 0);
   return <View style={styles.card}>
     <View style={styles.top}><View style={styles.icon}><WalletCards color={colors.forest} size={20} /></View><View style={styles.copy}><Text style={styles.label}>Wallet balance</Text><Text adjustsFontSizeToFit minimumFontScale={0.72} numberOfLines={1} style={[styles.amount, balance < 0 && styles.negative]}>{formatMMK(balance)}</Text></View></View>
@@ -27,7 +29,7 @@ export function BalanceCard({ balance, sources, onOpenSource, onTransfer }: Bala
   </View>;
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   card: { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radii.md, borderWidth: 1, marginTop: spacing.md, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   top: { alignItems: 'center', flexDirection: 'row', minHeight: 56 },
   icon: { alignItems: 'center', backgroundColor: colors.forestSoft, borderRadius: radii.sm, height: 38, justifyContent: 'center', marginRight: spacing.md, width: 38 },
@@ -44,4 +46,4 @@ const styles = StyleSheet.create({
   sourceAmount: { color: colors.text, fontFamily: fontFamily.semiBold, fontSize: 13, fontVariant: ['tabular-nums'] },
   transfer: { alignItems: 'center', alignSelf: 'flex-start', flexDirection: 'row', gap: spacing.xs, minHeight: 44, marginTop: spacing.xs },
   transferText: { color: colors.forest, fontFamily: fontFamily.semiBold, fontSize: 13 },
-});
+}));

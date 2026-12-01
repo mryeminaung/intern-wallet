@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -67,6 +68,7 @@ export function TransactionForm({
   preferredSources,
   onSubmit,
 }: TransactionFormProps): React.JSX.Element {
+  useThemeName();
   const [datePicker, setDatePicker] = useState(false);
   const {
     control,
@@ -245,7 +247,7 @@ export function TransactionForm({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   form: { flex: 1 },
   scroll: { flex: 1 },
   content: { paddingHorizontal: spacing.screenHorizontal, paddingTop: spacing.screenTop, paddingBottom: spacing.md },
@@ -274,4 +276,4 @@ const styles = StyleSheet.create({
   submitButton: { alignItems: 'center', backgroundColor: colors.forest, borderRadius: radii.md, minHeight: 54, justifyContent: 'center' },
   submitButtonDisabled: { opacity: 0.65 },
   submitText: { color: colors.white, fontFamily: fontFamily.semiBold, fontSize: 16 },
-});
+}));

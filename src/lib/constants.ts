@@ -20,4 +20,5 @@ export const settingKeys = {
   alertCategory: 'alert_category',
   alertAt80: 'alert_at_80',
   alertAt100: 'alert_at_100',
+  appearanceTheme: 'appearance_theme',
 } as const;

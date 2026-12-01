@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { ArrowDownLeft, ArrowUpRight, ChevronRight } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { formatMMK } from '@/lib/currency';
@@ -14,6 +15,7 @@ type TransactionListItemProps = {
 };
 
 export function TransactionListItem({ transaction, category, onPress }: TransactionListItemProps): React.JSX.Element {
+  useThemeName();
   const isIncome = transaction.type === 'income';
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={styles.item}>
@@ -34,7 +36,7 @@ export function TransactionListItem({ transaction, category, onPress }: Transact
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   item: { alignItems: 'center', backgroundColor: colors.surface, borderRadius: radii.md, flexDirection: 'row', gap: spacing.sm, padding: spacing.md, ...shadows.soft },
   icon: { alignItems: 'center', borderRadius: radii.sm, height: 40, justifyContent: 'center', width: 40 },
   incomeIcon: { backgroundColor: '#E2F1E8' },
@@ -46,4 +48,4 @@ const styles = StyleSheet.create({
   amount: { fontFamily: fontFamily.bold, fontSize: 13, fontVariant: ['tabular-nums'] },
   incomeAmount: { color: colors.income },
   expenseAmount: { color: colors.expense },
-});
+}));

@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -14,6 +15,7 @@ import { fontFamily } from '@/theme/typography';
 import { radii, spacing } from '@/theme/spacing';
 
 export default function DailyHistoryScreen(): React.JSX.Element {
+  useThemeName();
   const router = useRouter();
   const [offset, setOffset] = useState(0);
   const monthDate = useMemo(() => new Date(new Date().getFullYear(), new Date().getMonth() + offset, 1), [offset]);
@@ -34,6 +36,7 @@ export default function DailyHistoryScreen(): React.JSX.Element {
 }
 
 function DayRow({ day }: { day: DailyHistoryDay }): React.JSX.Element {
+  useThemeName();
   return <View style={styles.dayCard}>
     <View style={styles.dayTop}><Text style={styles.dayDate}>{formatDisplayDate(`${day.date}T12:00:00`)}</Text><Text style={[styles.dayAmount, day.isExceeded && styles.exceeded]}>{formatMMK(day.spent)}</Text></View>
     <View style={styles.track}><View style={[styles.fill, day.isExceeded && styles.fillExceeded, { width: `${Math.min(100, day.usagePercentage ?? 0)}%` }]} /></View>
@@ -41,7 +44,7 @@ function DayRow({ day }: { day: DailyHistoryDay }): React.JSX.Element {
   </View>;
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   content: { paddingHorizontal: spacing.screenHorizontal, paddingTop: spacing.screenTop, paddingBottom: spacing.xxl },
   header: { alignItems: 'center', flexDirection: 'row' },
   nav: { alignItems: 'center', height: 42, justifyContent: 'center', width: 42 },
@@ -65,4 +68,4 @@ const styles = StyleSheet.create({
   fillExceeded: { backgroundColor: colors.expense },
   dayBottom: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
   exceeded: { color: colors.expense },
-});
+}));

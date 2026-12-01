@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { Screen } from "@/components/shared/Screen";
 import { useDailyBudget } from "@/features/budget";
 import { useTransactionFilterStore } from '@/stores/transaction-filter.store';
@@ -28,6 +29,7 @@ import {
 } from "react-native";
 
 export function DashboardScreen(): React.JSX.Element {
+  useThemeName();
 	const router = useRouter();
 	const setSourceKey = useTransactionFilterStore((state) => state.setSourceKey);
 	const { data, loading, error, refresh } = useDashboard();
@@ -190,7 +192,7 @@ export function DashboardScreen(): React.JSX.Element {
 	);
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
 	content: {
 		paddingHorizontal: spacing.screenHorizontal,
 		paddingTop: spacing.screenTop,
@@ -270,7 +272,7 @@ const styles = StyleSheet.create({
 		fontFamily: fontFamily.semiBold,
 		fontSize: 14,
 	},
-});
+}));
 
 function getGreeting(hour = new Date().getHours()): string {
 	if (hour < 12) return "Good morning";

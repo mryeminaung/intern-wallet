@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, ActivityIndicator, Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -19,6 +20,7 @@ import { useUiStore } from '@/stores/ui.store';
 import type { Transfer } from '@/types/common';
 
 export function TransferEditor({ id }: { id?: string }): React.JSX.Element {
+  useThemeName();
   const router = useRouter();
   const database = useSQLiteContext();
   const showNotice = useUiStore((state) => state.showNotice);
@@ -106,7 +108,7 @@ export function TransferEditor({ id }: { id?: string }): React.JSX.Element {
   </KeyboardAwareScrollView></Screen>;
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   content: { paddingHorizontal: spacing.screenHorizontal, paddingTop: spacing.sm, paddingBottom: spacing.xxl },
   header: { alignItems: 'center', flexDirection: 'row' }, back: { alignItems: 'center', justifyContent: 'center', height: 44, width: 44 },
   title: { color: colors.text, fontFamily: fontFamily.bold, fontSize: 22, marginLeft: spacing.sm },
@@ -125,4 +127,4 @@ const styles = StyleSheet.create({
   saveText: { color: colors.white, fontFamily: fontFamily.semiBold, fontSize: 15 },
   delete: { alignItems: 'center', minHeight: 48, justifyContent: 'center', marginTop: spacing.md },
   deleteText: { color: colors.expense, fontFamily: fontFamily.medium, fontSize: 14 }, loading: { marginTop: spacing.xl },
-});
+}));

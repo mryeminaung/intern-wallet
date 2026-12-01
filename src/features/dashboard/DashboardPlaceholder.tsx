@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
@@ -11,6 +12,7 @@ import { Screen } from '@/components/shared/Screen';
 import { Surface } from '@/components/ui/Surface';
 
 export function DashboardPlaceholder(): React.JSX.Element {
+  useThemeName();
   const database = useSQLiteContext();
   const [transactionCount, setTransactionCount] = useState<number | null>(null);
   const [databaseError, setDatabaseError] = useState<string | null>(null);
@@ -64,7 +66,7 @@ export function DashboardPlaceholder(): React.JSX.Element {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   container: {
     flex: 1,
     padding: spacing.lg,
@@ -123,4 +125,4 @@ const styles = StyleSheet.create({
     fontSize: 12,
     letterSpacing: 0.8,
   },
-});
+}));

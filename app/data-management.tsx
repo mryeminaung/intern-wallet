@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -5,6 +6,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { ArrowLeft } from 'lucide-react-native';
 import { Screen } from '@/components/shared/Screen';
 import { DataManagementRepository } from '@/database/repositories/data-management.repository';
+import { SqliteSettingsRepository } from '@/database/repositories/settings.repository';
 import {
   type BackupPreview,
   DataManagementService,
@@ -16,8 +18,14 @@ import { colors } from '@/theme/colors';
 import { fontFamily } from '@/theme/typography';
 import { radii, spacing } from '@/theme/spacing';
 import { useUiStore } from '@/stores/ui.store';
+import { useSettingsStore } from '@/stores/settings.store';
+import { settingKeys } from '@/lib/constants';
+import { setDisplayDateFormat } from '@/lib/date';
+import { setCurrencyDisplay } from '@/lib/currency';
+import { isThemeName } from '@/theme/palettes';
 
 export default function DataManagementScreen(): React.JSX.Element {
+  useThemeName();
   const router = useRouter();
   const database = useSQLiteContext();
   const showNotice = useUiStore((state) => state.showNotice);
@@ -67,8 +75,22 @@ export default function DataManagementScreen(): React.JSX.Element {
     setBusy(true); setError(null); setMessage(null);
     try {
       await service.restoreBackup(json);
+      let displaySettingsApplied = true;
+      try {
+        const settings = new SqliteSettingsRepository(database);
+        const [theme, dateFormat, currencyDisplay] = await Promise.all([
+          settings.get(settingKeys.appearanceTheme),
+          settings.get(settingKeys.dateFormat),
+          settings.get(settingKeys.currencyDisplay),
+        ]);
+        useSettingsStore.getState().setTheme(isThemeName(theme) ? theme : 'green');
+        setDisplayDateFormat(dateFormat);
+        setCurrencyDisplay(currencyDisplay);
+      } catch {
+        displaySettingsApplied = false;
+      }
       setSelectedBackup(null);
-      showNotice('Backup restored successfully');
+      showNotice(displaySettingsApplied ? 'Backup restored successfully' : 'Backup restored. Restart to apply display settings.');
       router.replace('/');
     }
     catch (cause) { setError(cause instanceof Error ? cause.message : 'Restore failed. Your current data was not changed.'); }
@@ -99,10 +121,11 @@ export default function DataManagementScreen(): React.JSX.Element {
 }
 
 function Action({ label, disabled, onPress }: { label: string; disabled: boolean; onPress: () => void }): React.JSX.Element {
+  useThemeName();
   return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={[styles.action, disabled && styles.disabled]}><Text style={styles.actionText}>{label}</Text></Pressable>;
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   content: { paddingHorizontal: spacing.screenHorizontal, paddingTop: spacing.screenTop, paddingBottom: spacing.xxl },
   header: { alignItems: 'center', flexDirection: 'row' },
   back: { alignItems: 'center', height: 42, justifyContent: 'center', width: 42 },
@@ -121,4 +144,4 @@ const styles = StyleSheet.create({
   success: { color: colors.income, fontFamily: fontFamily.medium, marginTop: spacing.md },
   error: { color: colors.expense, fontFamily: fontFamily.medium, marginTop: spacing.md },
   footnote: { color: colors.textMuted, fontFamily: fontFamily.regular, fontSize: 11, lineHeight: 16, marginTop: spacing.lg },
-});
+}));

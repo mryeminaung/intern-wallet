@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -22,6 +23,7 @@ import type { Transaction } from '@/types/common';
 import { checkBudgetAlerts } from '@/features/alerts/check-budget-alerts';
 
 export default function EditTransactionScreen(): React.JSX.Element {
+  useThemeName();
   const router = useRouter();
   const database = useSQLiteContext();
   const params = useLocalSearchParams<{ id: string | string[] }>();
@@ -102,11 +104,11 @@ export default function EditTransactionScreen(): React.JSX.Element {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   header: { alignItems: 'center', flexDirection: 'row', paddingHorizontal: spacing.screenHorizontal, paddingTop: spacing.sm },
   backButton: { alignItems: 'center', height: 40, justifyContent: 'center', width: 40 },
   headerSpacer: { width: 40 },
   title: { color: colors.text, flex: 1, fontFamily: fontFamily.bold, fontSize: 20, textAlign: 'center' },
   status: { color: colors.textMuted, fontFamily: fontFamily.regular, paddingHorizontal: spacing.screenHorizontal, paddingTop: spacing.screenTop },
   error: { color: colors.expense, fontFamily: fontFamily.regular, paddingHorizontal: spacing.screenHorizontal, paddingTop: spacing.screenTop },
-});
+}));

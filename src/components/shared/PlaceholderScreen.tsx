@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { StyleSheet, Text, View } from 'react-native';
 import { Screen } from './Screen';
 import { colors } from '@/theme/colors';
@@ -10,6 +11,7 @@ type PlaceholderScreenProps = {
 };
 
 export function PlaceholderScreen({ title, message }: PlaceholderScreenProps): React.JSX.Element {
+  useThemeName();
   return (
     <Screen>
       <View style={styles.container}>
@@ -20,7 +22,7 @@ export function PlaceholderScreen({ title, message }: PlaceholderScreenProps): R
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   container: {
     flex: 1,
     justifyContent: 'center',
@@ -38,4 +40,4 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 24,
   },
-});
+}));

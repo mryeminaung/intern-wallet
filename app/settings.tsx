@@ -22,10 +22,12 @@ import { useTransactionFilterStore } from "@/stores/transaction-filter.store";
 import { colors } from "@/theme/colors";
 import { radii, shadows, spacing } from "@/theme/spacing";
 import { fontFamily } from "@/theme/typography";
+import { createThemedStyles, useThemeName } from "@/theme/styles";
 
 const appVersion = Constants.expoConfig?.version ?? "1.0.0";
 
 export default function SettingsScreen(): React.JSX.Element {
+  const theme = useThemeName();
 	const router = useRouter();
 	const setTransactionType = useTransactionFilterStore(
 		(state) => state.setType,
@@ -147,10 +149,11 @@ export default function SettingsScreen(): React.JSX.Element {
 						label="Date format"
 						value="Long date format"
 					/>
-					<SettingsRow
+					<SettingsLink
 						icon={Palette}
 						label="Appearance"
-						value="Light theme"
+						value={`${theme.charAt(0).toUpperCase()}${theme.slice(1)} theme`}
+						onPress={() => router.push('/appearance')}
 					/>
 				</SettingsSection>
 
@@ -240,7 +243,7 @@ function SettingsLink({
 	);
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
 	content: {
 		paddingHorizontal: spacing.screenHorizontal,
 		paddingTop: spacing.screenTop,
@@ -339,4 +342,4 @@ const styles = StyleSheet.create({
 		lineHeight: 18,
 		marginTop: 3,
 	},
-});
+}));

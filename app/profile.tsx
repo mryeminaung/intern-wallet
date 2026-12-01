@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { useCallback, useMemo, useRef, useState, type ComponentRef, type RefObject } from 'react';
 import { ActivityIndicator, Image, Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -25,6 +26,7 @@ import { fontFamily } from '@/theme/typography';
 import { radii, shadows, spacing } from '@/theme/spacing';
 
 export default function ProfileScreen(): React.JSX.Element {
+  useThemeName();
   const router = useRouter();
   const database = useSQLiteContext();
   const service = useMemo(() => new ProfileService(new SqliteSettingsRepository(database)), [database]);
@@ -125,10 +127,11 @@ export default function ProfileScreen(): React.JSX.Element {
 }
 
 function Field({ error, inputRef, label, maxLength, onBlur, onChangeText, onSubmitEditing, optional = false, placeholder, returnKeyType = 'next', value }: { error?: string; inputRef?: RefObject<ComponentRef<typeof TextInput> | null>; label: string; maxLength: number; onBlur: () => void; onChangeText: (value: string) => void; onSubmitEditing: () => void; optional?: boolean; placeholder: string; returnKeyType?: 'done' | 'next'; value: string }): React.JSX.Element {
+  useThemeName();
   return <View style={styles.field}><View style={styles.labelRow}><Text style={styles.label}>{label}</Text>{optional ? <Text style={styles.optional}>Optional</Text> : null}</View><TextInput ref={inputRef} accessibilityHint={error} accessibilityLabel={label} autoCapitalize="words" blurOnSubmit={returnKeyType === 'done'} maxLength={maxLength} onBlur={onBlur} onChangeText={onChangeText} onSubmitEditing={onSubmitEditing} placeholder={placeholder} placeholderTextColor={colors.textMuted} returnKeyType={returnKeyType} style={[styles.input, error && styles.inputError]} value={value} />{error ? <Text accessibilityRole="alert" style={styles.fieldError}>{error}</Text> : null}</View>;
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   content: { paddingHorizontal: spacing.screenHorizontal, paddingTop: spacing.screenTop, paddingBottom: spacing.xxl },
   header: { alignItems: 'center', flexDirection: 'row' },
   back: { alignItems: 'center', backgroundColor: colors.surface, borderRadius: 99, height: 44, justifyContent: 'center', width: 44 },
@@ -164,4 +167,4 @@ const styles = StyleSheet.create({
   save: { alignItems: 'center', backgroundColor: colors.forest, borderRadius: radii.md, justifyContent: 'center', marginTop: spacing.xl, minHeight: 54 },
   disabled: { opacity: 0.65 },
   saveText: { color: colors.white, fontFamily: fontFamily.semiBold, fontSize: 15 },
-});
+}));

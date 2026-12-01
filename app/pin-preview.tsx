@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { Fingerprint } from 'lucide-react-native';
@@ -9,6 +10,7 @@ import { fontFamily } from '@/theme/typography';
 const DEMO_PIN = '123456';
 
 export default function PinPreviewScreen(): React.JSX.Element {
+  useThemeName();
   const router = useRouter();
   const [value, setValue] = useState('');
   const [fingerprintOpen, setFingerprintOpen] = useState(false);
@@ -78,7 +80,7 @@ export default function PinPreviewScreen(): React.JSX.Element {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   modalBackdrop: { alignItems: 'center', backgroundColor: 'rgba(15, 23, 42, 0.52)', flex: 1, justifyContent: 'center', paddingHorizontal: 24 },
   fingerprintCard: { alignItems: 'center', backgroundColor: colors.surface, borderRadius: 28, maxWidth: 360, padding: 28, width: '100%' },
   fingerprintIcon: { alignItems: 'center', backgroundColor: colors.forestSoft, borderRadius: 999, height: 76, justifyContent: 'center', width: 76 },
@@ -88,4 +90,4 @@ const styles = StyleSheet.create({
   closeButton: { alignItems: 'center', backgroundColor: colors.forest, borderRadius: 16, justifyContent: 'center', marginTop: 24, minHeight: 52, width: '100%' },
   closeText: { color: colors.white, fontFamily: fontFamily.semiBold, fontSize: 15 },
   pressed: { opacity: 0.8 },
-});
+}));

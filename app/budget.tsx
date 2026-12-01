@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { useCallback, useMemo, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -31,6 +32,7 @@ import type { BudgetProgress } from '@/types/common';
 import { checkBudgetAlerts } from '@/features/alerts/check-budget-alerts';
 
 export default function BudgetScreen(): React.JSX.Element {
+  useThemeName();
   const router = useRouter();
   const database = useSQLiteContext();
   const [month, setMonth] = useState(formatMonth());
@@ -140,7 +142,7 @@ export default function BudgetScreen(): React.JSX.Element {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   content: { paddingHorizontal: spacing.screenHorizontal, paddingTop: spacing.screenTop, paddingBottom: spacing.xxl },
   header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
   iconButton: { alignItems: 'center', height: 42, justifyContent: 'center', width: 42 },
@@ -167,4 +169,4 @@ const styles = StyleSheet.create({
   emptyText: { color: colors.textMuted, fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 21, marginTop: spacing.xs, textAlign: 'center' },
   emptyButton: { backgroundColor: colors.forest, borderRadius: radii.sm, marginTop: spacing.md, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   emptyButtonText: { color: colors.white, fontFamily: fontFamily.semiBold },
-});
+}));

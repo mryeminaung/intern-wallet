@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { SqliteAnalyticsRepository, type PeriodTotals } from '@/database/repositories/analytics.repository';
 
@@ -24,7 +25,7 @@ export function useTransactionSummary(fromDate: string, toDate: string): {
     }
   }, [database, fromDate, toDate]);
 
-  useEffect(() => { void load(); }, [load]);
+  useFocusEffect(useCallback(() => { void load(); }, [load]));
 
   return { summary, loading, error };
 }

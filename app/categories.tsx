@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, Alert, Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -13,6 +14,7 @@ import { fontFamily } from '@/theme/typography';
 import { radii, spacing } from '@/theme/spacing';
 
 export default function CategoriesScreen(): React.JSX.Element {
+  useThemeName();
   const router = useRouter();
   const database = useSQLiteContext();
   const service = useMemo(() => new CategoryService(new SqliteCategoryRepository(database)), [database]);
@@ -65,7 +67,7 @@ export default function CategoriesScreen(): React.JSX.Element {
   </KeyboardAwareScrollView></Screen>;
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   content: { paddingHorizontal: spacing.screenHorizontal, paddingTop: spacing.screenTop, paddingBottom: spacing.xxl },
   header: { alignItems: 'center', flexDirection: 'row' },
   back: { alignItems: 'center', height: 42, justifyContent: 'center', width: 42 },
@@ -97,4 +99,4 @@ const styles = StyleSheet.create({
   rowActions: { flexDirection: 'row', gap: spacing.md },
   edit: { color: colors.forest, fontFamily: fontFamily.medium },
   delete: { color: colors.expense, fontFamily: fontFamily.medium },
-});
+}));

@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { Check } from 'lucide-react-native';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { colors } from '@/theme/colors';
@@ -14,6 +15,7 @@ type CategorySelectorProps = {
 };
 
 export function CategorySelector({ categories, type, value, recentCategoryIds = [], onChange }: CategorySelectorProps): React.JSX.Element {
+  useThemeName();
   const available = categories.filter((category) => category.type === type);
   const byId = new Map(available.map((category) => [category.id, category]));
   const recent = recentCategoryIds.map((id) => byId.get(id)).filter((category): category is Category => category !== undefined);
@@ -23,13 +25,14 @@ export function CategorySelector({ categories, type, value, recentCategoryIds = 
 }
 
 function CategoryRow({ categories, value, onChange }: { categories: readonly Category[]; value: string; onChange: (categoryId: string) => void }): React.JSX.Element {
+  useThemeName();
   return <ScrollView contentContainerStyle={styles.row} horizontal showsHorizontalScrollIndicator={false}>{categories.map((category) => {
     const selected = category.id === value;
     return <Pressable accessibilityRole="button" accessibilityState={{ selected }} key={category.id} onPress={() => onChange(category.id)} style={[styles.chip, selected && styles.selected]}><Text style={styles.icon}>{category.icon}</Text><Text style={[styles.text, selected && styles.selectedText]}>{category.name}</Text>{selected ? <Check color={colors.white} size={15} strokeWidth={3} /> : null}</Pressable>;
   })}</ScrollView>;
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   row: { gap: spacing.sm, paddingBottom: spacing.xs },
   groupLabel: { color: colors.textMuted, fontFamily: fontFamily.medium, fontSize: 11, marginBottom: spacing.xs, marginTop: spacing.sm },
   firstLabel: { marginTop: 0 },
@@ -38,4 +41,4 @@ const styles = StyleSheet.create({
   icon: { fontSize: 18 },
   text: { color: colors.text, fontFamily: fontFamily.medium, fontSize: 13 },
   selectedText: { color: colors.white },
-});
+}));

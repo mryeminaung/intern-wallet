@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { StyleSheet, Text, View } from 'react-native';
 import { formatDisplayDate, dateKey } from '@/lib/date';
 import { colors } from '@/theme/colors';
@@ -13,6 +14,7 @@ type TransactionListProps = {
 };
 
 export function TransactionList({ transactions, categories, onTransactionPress }: TransactionListProps): React.JSX.Element {
+  useThemeName();
   const groups = new Map<string, Transaction[]>();
   for (const transaction of transactions) {
     const key = dateKey(transaction.date);
@@ -31,10 +33,10 @@ function formatGroupDate(date: string): string {
   return formatDisplayDate(`${date}T12:00:00.000Z`);
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   container: { marginTop: spacing.lg },
   group: { gap: spacing.sm, marginBottom: spacing.lg },
   dateRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing.xs },
   date: { color: colors.text, fontFamily: fontFamily.semiBold, fontSize: 14 },
   count: { color: colors.textMuted, fontFamily: fontFamily.regular, fontSize: 11 },
-});
+}));

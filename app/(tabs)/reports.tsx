@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { useCallback, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -28,6 +29,7 @@ type PeriodMode = 'month' | 'week' | 'year' | 'custom';
 type PickerMode = 'from' | 'to' | null;
 
 export default function ReportsScreen(): React.JSX.Element {
+  useThemeName();
   const router = useRouter();
   const setTransactionType = useTransactionFilterStore((state) => state.setType);
   const setTransactionCategory = useTransactionFilterStore((state) => state.setCategoryId);
@@ -90,14 +92,16 @@ export default function ReportsScreen(): React.JSX.Element {
 }
 
 function DateButton({ label, onPress }: { label: string; onPress: () => void }): React.JSX.Element {
+  useThemeName();
   return <Pressable accessibilityRole="button" onPress={onPress} style={styles.dateButton}><CalendarDays color={colors.forest} size={16} /><Text numberOfLines={1} style={styles.dateText}>{label}</Text></Pressable>;
 }
 
 function Summary({ icon: Icon, label, value, color, background }: { icon: typeof ArrowUpRight; label: string; value: number; color: string; background: string }): React.JSX.Element {
+  useThemeName();
   return <View style={styles.summary}><View style={[styles.summaryIcon, { backgroundColor: background }]}><Icon color={color} size={17} strokeWidth={2.4} /></View><Text style={styles.summaryLabel}>{label}</Text><Text adjustsFontSizeToFit minimumFontScale={0.75} numberOfLines={1} style={[styles.summaryValue, { color }]}>{formatMMK(value)}</Text></View>;
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   content: { paddingHorizontal: spacing.screenHorizontal, paddingTop: spacing.screenTop, paddingBottom: spacing.tabBarClearance },
   eyebrow: { color: colors.income, fontFamily: fontFamily.semiBold, fontSize: 11, letterSpacing: 1.3, marginTop: spacing.sm },
   title: { color: colors.text, fontFamily: fontFamily.bold, fontSize: 30, marginTop: spacing.xs },
@@ -133,4 +137,4 @@ const styles = StyleSheet.create({
   rate: { alignItems: 'flex-end', marginLeft: spacing.sm },
   rateLabel: { color: colors.forestSoft, fontFamily: fontFamily.regular, fontSize: 11 },
   rateValue: { color: colors.white, fontFamily: fontFamily.bold, fontSize: 19, fontVariant: ['tabular-nums'], marginTop: spacing.xs },
-});
+}));

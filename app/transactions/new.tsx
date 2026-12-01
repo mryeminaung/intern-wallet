@@ -1,3 +1,4 @@
+import { createThemedStyles, useThemeName } from '@/theme/styles';
 import { useEffect, useMemo, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
@@ -25,6 +26,7 @@ import { checkBudgetAlerts } from '@/features/alerts/check-budget-alerts';
 import type { Transaction, TransactionType } from '@/types/common';
 
 export default function NewTransactionScreen(): React.JSX.Element {
+  useThemeName();
   const router = useRouter();
   const params = useLocalSearchParams<{ type?: string | string[]; repeatId?: string | string[] }>();
   const database = useSQLiteContext();
@@ -109,7 +111,7 @@ export default function NewTransactionScreen(): React.JSX.Element {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = createThemedStyles(() => ({
   header: { alignItems: 'center', flexDirection: 'row', paddingHorizontal: spacing.screenHorizontal, paddingTop: spacing.sm },
   backButton: { alignItems: 'center', height: 40, justifyContent: 'center', width: 40 },
   headerSpacer: { width: 40 },
@@ -117,7 +119,7 @@ const styles = StyleSheet.create({
   status: { color: colors.textMuted, fontFamily: fontFamily.regular, paddingHorizontal: spacing.screenHorizontal, paddingTop: spacing.screenTop },
   error: { color: colors.expense, fontFamily: fontFamily.regular, paddingHorizontal: spacing.screenHorizontal, paddingTop: spacing.screenTop },
   warning: { backgroundColor: '#FFF7E6', color: colors.warning, fontFamily: fontFamily.medium, marginHorizontal: spacing.screenHorizontal, marginTop: spacing.md, padding: spacing.sm },
-});
+}));
 
 function paramValue(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
